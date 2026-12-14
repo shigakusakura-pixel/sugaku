@@ -46,8 +46,8 @@ function showLock() {
   return lock;
 }
 // ② 数学用 送信関数（durationを追加）
-window.sendResultToFirebase = async function(passedSubjectName, unitName, correct, total, duration = 0) {
-  const lock = showLock();
+window.sendResultToFirebase = async function(passedSubjectName, unitName, correct, total, duration = 0, action="単元完了") {
+  const lock = action==='単元完了'?showLock():{remove(){}};
   try {
     const user = await authenticatedUserPromise;
     const subjectName = "中学数学";
@@ -59,18 +59,20 @@ window.sendResultToFirebase = async function(passedSubjectName, unitName, correc
       correct: correct,
       total: total,
       duration: duration, // 所要時間（秒）を記録
-      action: "単元完了",
+      action,
       timestamp: serverTimestamp()
     });
     lock.remove();
     
     // アラートに所要時間を追加して表示
     const timeText = duration > 0 ? `（所要時間: ${Math.floor(duration / 60)}分${duration % 60}秒）` : '';
-    alert(`【記録完了】${unitName}（${correct}/${total}問正解）を保存しました！\n${timeText}`);
+    if(action==='単元完了')alert(`【記録完了】${unitName}（${correct}/${total}問正解）を保存しました！\n${timeText}`);
+    return true;
   } catch (e) {
     console.error("保存失敗:", e);
     lock.remove();
     alert("⚠️ 保存に失敗しました。電波の良い場所で再度お試しください。");
+    return false;
   }
 };
 
